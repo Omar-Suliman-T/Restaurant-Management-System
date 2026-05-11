@@ -1,0 +1,169 @@
+<div class="form-container">
+  <div class="form-card">
+    <h2 class="form-title">{{itemId === 0 ? 'Add New Item' : 'Update Item'}}</h2>
+
+    <form (ngSubmit)="UpdateItem()" #itemForm="ngForm" class="form">
+      <div class="form-grid">
+        <!-- Name Field -->
+        <div class="form-group">
+          <label for="Name" class="form-label">Name *</label>
+          <input type="text" id="Name" class="form-control"
+                 [(ngModel)]="item.name" name="Name" required
+                 [class.is-invalid]="isRequaired && !item.name && itemForm.submitted">
+          <div *ngIf="isRequaired && !item.name && itemForm.submitted" class="invalid-feedback">
+            Name is required
+          </div>
+        </div>
+
+        <!-- Description Field -->
+        <div class="form-group">
+          <label for="description" class="form-label">Description *</label>
+          <input type="text" id="description" class="form-control"
+                 [(ngModel)]="item.description" name="description" required
+                 [class.is-invalid]="isRequaired && !item.description && itemForm.submitted">
+          <div *ngIf="isRequaired && !item.description && itemForm.submitted" class="invalid-feedback">
+            Description is required
+          </div>
+        </div>
+
+        <!-- Price Field -->
+        <div class="form-group">
+          <label for="price" class="form-label">Price ($) *</label>
+          <input type="number" id="price" class="form-control"
+                 [(ngModel)]="item.price" name="price" min="0" step="0.01" required
+                 [class.is-invalid]="isRequaired && !item.price && itemForm.submitted">
+          <div *ngIf="isRequaired && !item.price && itemForm.submitted" class="invalid-feedback">
+            Price is required
+          </div>
+        </div>
+
+        <!-- Category Field -->
+        <div class="form-group">
+          <label for="category" class="form-label">Category *</label>
+          <select id="category" class="form-select"
+                  [(ngModel)]="item.category" name="category" required
+                  [class.is-invalid]="isRequaired && !item.category && itemForm.submitted">
+            <option [ngValue]="null" disabled>Select A Category</option>
+            <option *ngFor="let category of categories" [ngValue]="category.name">{{category.name}}</option>
+          </select>
+          <div *ngIf="isRequaired && !item.category && itemForm.submitted" class="invalid-feedback">
+            Category is required
+          </div>
+        </div>
+
+        <!-- Stock Field -->
+        <div class="form-group">
+          <label for="stock" class="form-label">Stock *</label>
+          <input type="number" id="stock" class="form-control"
+                 [(ngModel)]="item.stock" name="stock" min="0" step="1" required
+                 [class.is-invalid]="isRequaired && !item.stock && itemForm.submitted">
+          <div *ngIf="isRequaired && !item.stock && itemForm.submitted" class="invalid-feedback">
+            Stock is required
+          </div>
+        </div>
+
+        <!-- Status Field -->
+        <div class="form-group">
+          <label class="form-label">Status *</label>
+          <div class="status-options">
+            <div class="form-check">
+              <input type="radio" id="active" name="status" class="form-check-input"
+                     [(ngModel)]="item.isActive" [value]="true" required>
+              <label for="active" class="form-check-label">Active</label>
+            </div>
+            <div class="form-check">
+              <input type="radio" id="notActive" name="status" class="form-check-input"
+                     [(ngModel)]="item.isActive" [value]="false">
+              <label for="notActive" class="form-check-label">Inactive</label>
+            </div>
+          </div>
+          <div *ngIf="isRequaired && item.isActive === null && itemForm.submitted" class="invalid-feedback d-block">
+            Please select a status
+          </div>
+        </div>
+
+        <!-- Image Field -->
+        <div class="form-group full-width">
+          <label for="image" class="form-label">Image</label>
+          <input type="file" class="form-control" id="image"
+                 (change)="onImageSelected($event)"
+                 accept="image/*">
+          <div *ngIf="imagePreview" class="image-preview">
+            <img [src]="imagePreview" alt="Preview">
+            <button type="button" class="remove-image-btn" (click)="removeImage()">
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Ingredients Section -->
+        <div class="form-group full-width">
+          <label class="form-label">Ingredients *</label>
+
+          <!-- Add Ingredient Row -->
+          <div class="add-ingredient-row">
+            <select class="form-select" [(ngModel)]="selectedIngredientId" name="selectedIngredient">
+              <option [ngValue]="null" disabled>Select Ingredient</option>
+              <option *ngFor="let ingredient of availableIngredients" [ngValue]="ingredient.id">
+                {{ingredient.name}} (Available: {{ingredient.availableQuantity || 0}})
+              </option>
+            </select>
+
+            <input type="number" class="form-control"
+                   [(ngModel)]="selectedQuantity"
+                   name="selectedQuantity"
+                   min="0.1" step="0.1"
+                   placeholder="Quantity">
+
+            <button type="button" class="btn btn-add" (click)="addIngredient()">
+              <i class="fas fa-plus"></i> Add
+            </button>
+          </div>
+
+          <!-- Ingredients List -->
+          <div class="ingredients-list" *ngIf="item.ingrediantList.length > 0">
+            <h4>Added Ingredients:</h4>
+            <div *ngFor="let ingredient of item.ingrediantList" class="ingredient-item">
+              <div class="ingredient-info">
+                <span class="ingredient-name">
+                  <i class="fas fa-box"></i>
+                  {{getIngredientName(ingredient.ingrediantId)}}
+                </span>
+                <div class="ingredient-quantity">
+                  <label>Quantity:</label>
+                  <input type="number"
+                         [value]="ingredient.requiredQuanttiy"
+                         (change)="updateQuantity(ingredient.ingrediantId, $any($event.target).value)"
+                         min="0.1" step="0.1"
+                         class="quantity-input">
+                  <span class="unit">units</span>
+                </div>
+              </div>
+              <button type="button" class="btn-remove"
+                      (click)="removeIngredient(ingredient.ingrediantId)">
+                <i class="fas fa-trash"></i>
+              </button>
+            </div>
+          </div>
+
+          <div *ngIf="isRequaired && item.ingrediantList.length === 0 && itemForm.submitted"
+               class="invalid-feedback d-block">
+            At least one ingredient is required
+          </div>
+        </div>
+      </div>
+
+      <!-- Form Actions -->
+      <div class="form-actions">
+        <button type="button" class="btn btn-secondary" (click)="router.navigate(['/AdminNavigation/Items'])">
+          <i class="fas fa-times me-2"></i>
+          Cancel
+        </button>
+        <button type="submit" class="btn btn-primary" [disabled]="!isFormValid()">
+          <i class="fas fa-save me-2"></i>
+          {{itemId === 0 ? 'Add Item' : 'Update Item'}}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

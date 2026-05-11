@@ -1,0 +1,178 @@
+<div class="auth-container">
+  <div class="auth-card" *ngIf="!showResetPasswordForm" @formSwitch>
+    <div class="auth-header" @slideIn>
+      <div *ngIf="!loading; else loadingSpinner">
+        <div class="logo-icon">
+          <i class="fas fa-utensils"></i>
+        </div>
+      </div>
+      <ng-template #loadingSpinner>
+        <div class="spinner-border" role="status">
+          <span class="visually-hidden">Loading...</span>
+        </div>
+      </ng-template>
+      <h2 class="auth-title">Welcome Back!</h2>
+      <p class="auth-subtitle">Please enter your credentials to continue</p>
+    </div>
+
+    <form (ngSubmit)="login()" #loginForm="ngForm" class="auth-form">
+      <div class="form-group" @slideIn>
+        <label for="email" class="form-label">
+          <i class="fas fa-envelope"></i>
+          Email Address
+        </label>
+        <input type="email" class="form-control" id="email" name="email"
+               [(ngModel)]="email" #emailInput="ngModel" required email
+               [class.is-invalid]="emailInput.invalid && emailInput.touched"
+               placeholder="your@email.com">
+        <div *ngIf="emailInput.invalid && emailInput.touched" class="invalid-feedback">
+          Please enter a valid email address
+        </div>
+      </div>
+
+      <div class="form-group" @slideIn>
+        <label for="password" class="form-label">
+          <i class="fas fa-lock"></i>
+          Password
+        </label>
+        <div class="password-input">
+          <input [type]="showPassword ? 'text' : 'password'" class="form-control" id="password" name="password"
+                 [(ngModel)]="password" #passwordInput="ngModel" required minlength="6"
+                 [class.is-invalid]="passwordInput.invalid && passwordInput.touched"
+                 placeholder="••••••••">
+          <button type="button" class="toggle-password" (click)="togglePasswordVisibility()">
+            <i class="fas" [class.fa-eye]="!showPassword" [class.fa-eye-slash]="showPassword"></i>
+          </button>
+        </div>
+        <div *ngIf="passwordInput.invalid && passwordInput.touched" class="invalid-feedback">
+          Password must be at least 6 characters
+        </div>
+      </div>
+
+      <div class="d-flex justify-content-between align-items-center mb-3" @slideIn>
+        <div class="form-check">
+          <input [(ngModel)]="rememberMe" type="checkbox" class="form-check-input" name="rememberMe" id="rememberMe">
+          <label class="form-check-label" for="rememberMe">Remember me</label>
+        </div>
+        <button type="button" (click)="showResetPassword()" class="forgot-password">
+          Forgot password?
+        </button>
+      </div>
+
+      <button type="submit" class="auth-btn" @slideIn
+              [disabled]="loading || loginForm.invalid">
+        <span *ngIf="!loading">
+          <i class="fas fa-sign-in-alt"></i> Log In
+        </span>
+        <span *ngIf="loading" class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+      </button>
+
+      <div *ngIf="errorMessage" class="alert alert-danger mt-3" @fadeIn>
+        <i class="fas fa-exclamation-circle"></i>
+        <span>{{errorMessage}}</span>
+      </div>
+
+      <div class="auth-link" @slideIn>
+        Don't have an account?
+        <a routerLink="/SignUp" class="auth-link-text">Create Account</a>
+      </div>
+    </form>
+  </div>
+
+  <div class="auth-card" *ngIf="showResetPasswordForm" @formSwitch>
+    <div class="auth-header" @slideIn>
+      <button type="button" class="back-btn" (click)="backToLogin()">
+        <i class="fas fa-arrow-left"></i>
+      </button>
+      <div class="logo-icon">
+        <i class="fas fa-key"></i>
+      </div>
+      <h2 class="auth-title">Reset Password</h2>
+      <p class="auth-subtitle">
+        {{ codeSent ? 'Enter verification code and new password' : 'Enter your email to receive a verification code' }}
+      </p>
+    </div>
+
+    <form class="auth-form">
+      <div *ngIf="message" class="alert"
+           [class.alert-info]="!message.includes('error') && !message.includes('Failed')"
+           [class.alert-danger]="message.includes('error') || message.includes('Failed')"
+           @fadeIn>
+        <i class="fas"
+           [class.fa-info-circle]="!message.includes('error') && !message.includes('Failed')"
+           [class.fa-exclamation-circle]="message.includes('error') || message.includes('Failed')"></i>
+        {{message}}
+      </div>
+
+      <div class="form-group" @slideIn>
+        <label for="resetEmail" class="form-label">
+          <i class="fas fa-envelope"></i>
+          Email Address
+        </label>
+        <input type="email" class="form-control" id="resetEmail" name="resetEmail"
+               [(ngModel)]="email" #resetEmailInput="ngModel" required email
+               [class.is-invalid]="resetEmailInput.invalid && resetEmailInput.touched"
+               placeholder="your@email.com" [disabled]="codeSent">
+        <div *ngIf="resetEmailInput.invalid && resetEmailInput.touched" class="invalid-feedback">
+          Please enter a valid email address
+        </div>
+      </div>
+
+      <div *ngIf="codeSent" class="form-group" @expandIn>
+        <label for="verificationCode" class="form-label">
+          <i class="fas fa-qrcode"></i>
+          Verification Code
+        </label>
+        <input type="text" class="form-control" id="verificationCode" name="verificationCode"
+               [(ngModel)]="code" #codeInput="ngModel" required
+               [class.is-invalid]="codeInput.invalid && codeInput.touched"
+               placeholder="Enter 6-digit code" maxlength="6">
+        <div *ngIf="codeInput.invalid && codeInput.touched" class="invalid-feedback">
+          Please enter the verification code
+        </div>
+      </div>
+
+      <div *ngIf="codeSent" class="form-group" @expandIn>
+        <label for="newPassword" class="form-label">
+          <i class="fas fa-lock"></i>
+          New Password
+        </label>
+        <div class="password-input">
+          <input type="password" class="form-control" id="newPassword" name="newPassword"
+                 [(ngModel)]="password" #newPasswordInput="ngModel" required minlength="6"
+                 [class.is-invalid]="newPasswordInput.invalid && newPasswordInput.touched"
+                 placeholder="•••••••• (min. 6 characters)">
+        </div>
+        <div *ngIf="newPasswordInput.invalid && newPasswordInput.touched" class="invalid-feedback">
+          Password must be at least 6 characters
+        </div>
+        <div *ngIf="password && password.length < 6" class="invalid-feedback">
+          Password is too short
+        </div>
+      </div>
+
+      <div class="auth-actions" @slideIn>
+        <button *ngIf="!codeSent" type="button" class="auth-btn"
+        (click)="ResetPassword(email)" [disabled]="!email || loading">
+          <span *ngIf="!loading">
+            <i class="fas fa-paper-plane"></i> Send Verification Code
+          </span>
+          <span *ngIf="loading" class="spinner-border spinner-border-sm" role="status"></span>
+        </button>
+
+        <button *ngIf="codeSent" type="button" class="auth-btn"
+                (click)="VerifyRequest()" [disabled]="loading || !code || !password" @expandIn>
+          <span *ngIf="!loading">
+            <i class="fas fa-check-circle"></i> Reset Password
+          </span>
+          <span *ngIf="loading" class="spinner-border spinner-border-sm" role="status"></span>
+        </button>
+      </div>
+
+      <div class="auth-link" @slideIn>
+        Remember your password?
+        <a href="javascript:void(0)" class="auth-link-text" (click)="backToLogin()">Back to Login</a>
+      </div>
+    </form>
+  </div>
+</div>

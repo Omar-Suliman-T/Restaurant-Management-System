@@ -1,0 +1,315 @@
+<div class="ai-dashboard-container">
+  <!-- Notification Toast -->
+  <div *ngIf="showNotification" class="notification-toast" [class]="notificationType" [@slideInDown]>
+    <div class="notification-content">
+      <i [class]="notificationIcon"></i>
+      <span>{{notificationMessage}}</span>
+    </div>
+    <button class="close-notification" (click)="hideNotification()">
+      <i class="fas fa-times"></i>
+    </button>
+  </div>
+
+  <!-- Dashboard Header -->
+  <div class="dashboard-header" [@fadeInUp]>
+    <div class="header-content">
+      <div class="header-title">
+        <i class="fas fa-robot"></i>
+        <h1>AI Intelligence Dashboard</h1>
+      </div>
+      <div class="header-actions">
+        <div class="last-updated">
+          <i class="fas fa-clock"></i>
+          <span>Last updated: {{lastUpdated | date:'medium'}}</span>
+        </div>
+        <button class="btn btn-refresh" (click)="refreshAllData()">
+          <i class="fas fa-sync-alt"></i>
+          Refresh All
+        </button>
+      </div>
+    </div>
+    <div class="header-divider"></div>
+    <p class="header-subtitle">AI-powered insights to optimize your restaurant operations</p>
+  </div>
+
+  <!-- Summary Stats Cards -->
+  <div class="summary-stats" [@fadeInUp]>
+    <div class="stat-card" [class.warning]="totalExpiringItems > 5">
+      <div class="stat-icon">
+        <i class="fas fa-calendar-exclamation"></i>
+      </div>
+      <div class="stat-info">
+        <h3>{{totalExpiringItems}}</h3>
+        <p>Expiring Ingredients</p>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">
+        <i class="fas fa-chart-line"></i>
+      </div>
+      <div class="stat-info">
+        <h3>{{totalDemandPredictions}}</h3>
+        <p>Demand Predictions</p>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">
+        <i class="fas fa-tag"></i>
+      </div>
+      <div class="stat-info">
+        <h3>{{totalPricingSuggestions}}</h3>
+        <p>Pricing Suggestions</p>
+      </div>
+    </div>
+    <div class="stat-card" [class.critical]="highRiskReservations > 0">
+      <div class="stat-icon">
+        <i class="fas fa-exclamation-triangle"></i>
+      </div>
+      <div class="stat-info">
+        <h3>{{highRiskReservations}}</h3>
+        <p>High Risk No-Show</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Expiring Ingredients Card -->
+  <div class="ai-card" [@cardHover] [class.active]="activeCard === 'expiring'">
+    <div class="card-header">
+      <div class="card-title">
+        <i class="fas fa-carrot"></i>
+        <h2>Expiring Ingredients Analysis</h2>
+      </div>
+      <div class="card-actions">
+        <button class="btn-icon" (click)="toggleSection('expiring')" [disabled]="isLoadingExpiring">
+          <i class="fas" [class.fa-chevron-down]="!expandedSections['expiring']" [class.fa-chevron-up]="expandedSections['expiring']"></i>
+        </button>
+        <button class="btn-icon" (click)="refreshExpiringIngredients()" [disabled]="isLoadingExpiring">
+          <i class="fas fa-sync-alt" [class.spinning]="isLoadingExpiring"></i>
+        </button>
+      </div>
+    </div>
+    <div class="card-content" *ngIf="expandedSections['expiring']" [@slideInDown]>
+      <div *ngIf="isLoadingExpiring" class="loading-placeholder">
+        <div class="loading-spinner-small"></div>
+        <p>Analyzing inventory...</p>
+      </div>
+      <div *ngIf="!isLoadingExpiring && expiringIngredientsSuggestions.length > 0" class="expiring-content">
+        <div class="insight-badge warning">
+          <i class="fas fa-exclamation-triangle"></i>
+          <span>Ingredients expiring within 3 days - AI suggested dishes to reduce waste</span>
+        </div>
+
+        <!-- AI Dish Suggestions List -->
+        <div class="suggestions-list">
+          <h4><i class="fas fa-lightbulb"></i> Suggested Dishes</h4>
+          <div class="suggestions-grid">
+            <div *ngFor="let suggestion of expiringIngredientsSuggestions; let i = index" class="suggestion-card">
+              <div class="suggestion-number">{{i + 1}}</div>
+              <div class="suggestion-text">
+                <i class="fas fa-utensils"></i>
+                <span>{{suggestion}}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="waste-reduction-tip">
+          <i class="fas fa-leaf"></i>
+          <span>Using these dishes can help reduce food waste by utilizing ingredients that expire soon.</span>
+        </div>
+      </div>
+      <div *ngIf="!isLoadingExpiring && expiringIngredientsSuggestions.length === 0" class="empty-state">
+        <i class="fas fa-check-circle"></i>
+        <p>No expiring ingredients found! All ingredients are fresh.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Demand Prediction Card -->
+  <div class="ai-card" [@cardHover] [class.active]="activeCard === 'demand'">
+    <div class="card-header">
+      <div class="card-title">
+        <i class="fas fa-chart-simple"></i>
+        <h2>Demand Prediction - Tomorrow</h2>
+      </div>
+      <div class="card-actions">
+        <button class="btn-icon" (click)="toggleSection('demand')" [disabled]="isLoadingDemand">
+          <i class="fas" [class.fa-chevron-down]="!expandedSections['demand']" [class.fa-chevron-up]="expandedSections['demand']"></i>
+        </button>
+        <button class="btn-icon" (click)="refreshDemandPrediction()" [disabled]="isLoadingDemand">
+          <i class="fas fa-sync-alt" [class.spinning]="isLoadingDemand"></i>
+        </button>
+      </div>
+    </div>
+    <div class="card-content" *ngIf="expandedSections['demand']" [@slideInDown]>
+      <div *ngIf="isLoadingDemand" class="loading-placeholder">
+        <div class="loading-spinner-small"></div>
+        <p>Calculating demand predictions...</p>
+      </div>
+      <div *ngIf="!isLoadingDemand && demandPredictions.length > 0" class="demand-content">
+        <div class="insight-badge info">
+          <i class="fas fa-chart-line"></i>
+          <span>Based on last 7 days of sales data</span>
+        </div>
+        <div class="predictions-list">
+          <div *ngFor="let prediction of demandPredictions" class="prediction-item">
+            <div class="prediction-icon">
+              <i class="fas fa-chart-simple"></i>
+            </div>
+            <div class="prediction-text">{{prediction}}</div>
+          </div>
+        </div>
+      </div>
+      <div *ngIf="!isLoadingDemand && demandPredictions.length === 0" class="empty-state">
+        <i class="fas fa-chart-line"></i>
+        <p>No demand prediction data available</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pricing Suggestions Card -->
+  <div class="ai-card" [@cardHover] [class.active]="activeCard === 'pricing'">
+    <div class="card-header">
+      <div class="card-title">
+        <i class="fas fa-dollar-sign"></i>
+        <h2>Smart Pricing Suggestions</h2>
+      </div>
+      <div class="card-actions">
+        <button class="btn-icon" (click)="toggleSection('pricing')" [disabled]="isLoadingPricing">
+          <i class="fas" [class.fa-chevron-down]="!expandedSections['pricing']" [class.fa-chevron-up]="expandedSections['pricing']"></i>
+        </button>
+        <button class="btn-icon" (click)="refreshPricingSuggestions()" [disabled]="isLoadingPricing">
+          <i class="fas fa-sync-alt" [class.spinning]="isLoadingPricing"></i>
+        </button>
+      </div>
+    </div>
+    <div class="card-content" *ngIf="expandedSections['pricing']" [@slideInDown]>
+      <div *ngIf="isLoadingPricing" class="loading-placeholder">
+        <div class="loading-spinner-small"></div>
+        <p>Analyzing pricing strategies...</p>
+      </div>
+      <div *ngIf="!isLoadingPricing && pricingSuggestions.length > 0" class="pricing-content">
+        <div class="insight-badge success">
+          <i class="fas fa-chart-line"></i>
+          <span>AI-optimized pricing recommendations (30-70% profit margin)</span>
+        </div>
+
+        <!-- Extracted Pricing Items -->
+        <div *ngIf="suggestedPricingItems.length > 0" class="pricing-grid">
+          <div *ngFor="let item of suggestedPricingItems" class="pricing-item">
+            <div class="pricing-name">{{item.name}}</div>
+            <div class="pricing-values">
+              <span class="suggested-price">
+                <i class="fas fa-gem"></i>
+                Suggested: {{formatCurrency(item.suggestedPrice || 0)}}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div *ngIf="!isLoadingPricing && pricingSuggestions.length === 0" class="empty-state">
+        <i class="fas fa-dollar-sign"></i>
+        <p>No pricing suggestions available</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Missed Reservations Prediction Card -->
+  <div class="ai-card" [@cardHover] [class.active]="activeCard === 'reservations'">
+    <div class="card-header">
+      <div class="card-title">
+        <i class="fas fa-calendar-xmark"></i>
+        <h2>Missed Reservations Risk Analysis</h2>
+      </div>
+      <div class="card-actions">
+        <button class="btn-icon" (click)="toggleSection('reservations')" [disabled]="isLoadingReservations">
+          <i class="fas" [class.fa-chevron-down]="!expandedSections['reservations']" [class.fa-chevron-up]="expandedSections['reservations']"></i>
+        </button>
+        <button class="btn-icon" (click)="refreshReservationsPrediction()" [disabled]="isLoadingReservations">
+          <i class="fas fa-sync-alt" [class.spinning]="isLoadingReservations"></i>
+        </button>
+      </div>
+    </div>
+    <div class="card-content" *ngIf="expandedSections['reservations']" [@slideInDown]>
+      <div *ngIf="isLoadingReservations" class="loading-placeholder">
+        <div class="loading-spinner-small"></div>
+        <p>Analyzing reservation patterns...</p>
+      </div>
+      <div *ngIf="!isLoadingReservations && missedReservations.length > 0" class="reservations-content">
+        <div class="stats-row">
+          <div class="stat-chip high" *ngIf="highRiskReservations > 0">
+            <i class="fas fa-exclamation-circle"></i>
+            {{highRiskReservations}} High Risk
+          </div>
+          <div class="stat-chip medium" *ngIf="mediumRiskReservations > 0">
+            <i class="fas fa-chart-line"></i>
+            {{mediumRiskReservations}} Medium Risk
+          </div>
+        </div>
+
+        <div class="at-risk-list">
+          <div *ngFor="let reservation of missedReservations"
+               class="risk-item"
+               [class]="getRiskLevel(reservation.riskPercentage)">
+            <div class="risk-header">
+              <span class="risk-customer">
+                <i class="fas fa-user"></i>
+                {{reservation.customerName}}
+              </span>
+              <span class="risk-badge" [class]="getRiskLevel(reservation.riskPercentage)">
+                {{getRiskText(reservation.riskPercentage)}}
+              </span>
+            </div>
+            <div class="risk-probability">
+              <div class="probability-bar">
+                <div class="probability-fill" [style.width.%]="reservation.riskPercentage">
+                </div>
+              </div>
+              <span class="probability-text">{{reservation.riskPercentage}}% no-show probability</span>
+            </div>
+            <div class="risk-reason">
+              <i class="fas fa-info-circle"></i>
+              {{reservation.reason}}
+            </div>
+            <div class="risk-recommendation" [class]="getRecommendationClass(reservation.recommendation)">
+              <i class="fas" [class.fa-phone]="reservation.recommendation === 'REMIND'"
+                           [class.fa-check-circle]="reservation.recommendation === 'CONFIRM'"
+                           [class.fa-info]="reservation.recommendation === 'LOW_RISK'"></i>
+              Recommended: {{reservation.recommendation}}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div *ngIf="!isLoadingReservations && missedReservations.length === 0" class="empty-state">
+        <i class="fas fa-check-circle"></i>
+        <p>No upcoming reservations to analyze!</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Email Recommendations Action Card -->
+  <div class="ai-card action-card" [@cardHover]>
+    <div class="card-header">
+      <div class="card-title">
+        <i class="fas fa-envelope"></i>
+        <h2>AI Recommendations Email</h2>
+      </div>
+    </div>
+    <div class="card-content">
+      <p class="action-description">
+        Send automated AI-generated recommendations to customers based on their order history.
+        The AI analyzes recent orders and suggests similar items from the same category.
+      </p>
+      <div class="email-stats" *ngIf="lastEmailSent">
+        <i class="fas fa-clock"></i>
+        <span>Last email campaign: {{lastEmailSent | date:'medium'}}</span>
+      </div>
+      <button class="btn btn-primary btn-send"
+              (click)="sendRecommendationEmails()"
+              [disabled]="isSendingRecommendations">
+        <i class="fas fa-paper-plane" [class.sending]="isSendingRecommendations"></i>
+        {{isSendingRecommendations ? 'Sending...' : 'Send Recommendations'}}
+      </button>
+    </div>
+  </div>
+</div>

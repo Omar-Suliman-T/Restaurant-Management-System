@@ -1,0 +1,107 @@
+<div class="customer-home">
+  <section class="hero">
+    <div class="hero-content">
+      <h1>Welcome to <span class="restaurant-name">My Resturant</span></h1>
+      <p>Experience the finest cuisine with fresh ingredients and exceptional service</p>
+      <div class="hero-buttons">
+        <button class="btn btn-primary" routerLink="/CustomerNavigation/CustomerItems" routerLink="/CustomerNavigation/CustomerItems">Explore Our Menu</button>
+        <button class="btn btn-secondary" routerLink="/CustomerNavigation/CustomerMeals">Special Meals</button>
+      </div>
+    </div>
+    <div class="hero-image">
+      <img src="https://images.unsplash.com/photo-1513104890138-7c749659a591?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" alt="Delicious pizza">
+    </div>
+  </section>
+
+  <section class="features">
+    <h2>Why Choose Us</h2>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">
+          <i class="fas fa-truck"></i>
+        </div>
+        <h3>Fast Delivery</h3>
+        <p>Get your food delivered within 30 minutes or it's on us</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">
+          <i class="fas fa-leaf"></i>
+        </div>
+        <h3>Fresh Ingredients</h3>
+        <p>We use only the freshest, locally sourced ingredients</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">
+          <i class="fas fa-cheese"></i>
+        </div>
+        <h3>Variety of Options</h3>
+        <p>Vegetarian, vegan, and gluten-free options available</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="popular-items">
+    <h2>Most Popular Items</h2>
+    <div class="items-grid">
+      <div class="item-card" *ngFor="let item of popularItems">
+        <div class="item-image">
+          <img [src]="item.image" alt="Margherita Pizza">
+        </div>
+        <div class="item-info">
+          <h3>{{item.name}}</h3>
+          <span>{{show? (item.description| slice:0:32): item.description}}</span>
+          <button class="read-more" *ngIf="item.description.length>100" (click)="show=!show">{{show?'...Read More':'...ReadLess'}}</button>
+          <div class="item-price">{{item.price |currency:'USD'}}</div>
+          <button [ngClass]="{'added':item.id==theItemId,'btn-add-cart':item.id!=theItemId}" (click)="AddToCart(item)">{{item.id==theItemId? 'Added!': 'Add To Cart'}}
+            <i class="fas" [ngClass]="{'fa-check':item.id==theItemId, 'fa-plus': item.id!=theItemId}"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="special-offers" *ngIf="discountCode">
+    <div class="offer-banner">
+      <div class="offer-content">
+        <h2>Special Weekend Offer</h2>
+        <p>Get 20% off on all orders above $30</p>
+        <p class="offer-code">Use code: <span>{{discountCode}}</span></p>
+        <button class="btn btn-primary" routerLink="/CustomerNavigation/CustomerItems">Order Now</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="testimonials">
+    <h2>What Our Customers Say</h2>
+    <div class="testimonials-grid">
+      <div class="testimonial-card">
+        <div class="testimonial-text">
+          <p>"The best restaurant in town! Their pizza is always fresh and delicious."</p>
+        </div>
+        <div class="testimonial-author">
+          <div class="author-avatar">
+            <i class="fas fa-user"></i>
+          </div>
+          <div class="author-info">
+            <h4>Sarah Ahmad</h4>
+            <p>Regular Customer</p>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card">
+        <div class="testimonial-text">
+          <p>"Fast delivery and the food is always hot and fresh. Highly recommended!"</p>
+        </div>
+        <div class="testimonial-author">
+          <div class="author-avatar">
+            <i class="fas fa-user"></i>
+          </div>
+          <div class="author-info">
+            <h4>Rami Sameer</h4>
+            <p>Food Enthusiast</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>

@@ -1,0 +1,305 @@
+<div class="landing-container">
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <div class="logo">
+        <i class="fas fa-utensils"></i>
+        <span>FlavorHaven</span>
+      </div>
+      <div class="nav-links">
+        <a href="#home">Home</a>
+        <a href="#menu" (click)="scrollToMenu()">Menu</a>
+        <a href="#features" (click)="scrollToFeatures()">Features</a>
+        <a href="#testimonials">Reviews</a>
+      </div>
+      <div class="nav-buttons">
+        <button class="nav-btn login-btn" routerLink="/LogIn">
+          <i class="fas fa-sign-in-alt"></i> Login
+        </button>
+        <button class="nav-btn signup-btn" routerLink="/SignUp">
+          <i class="fas fa-user-plus"></i> Sign Up
+        </button>
+      </div>
+      <div class="mobile-menu">
+        <i class="fas fa-bars"></i>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="hero-section" id="home">
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <div class="hero-text">
+        <div class="hero-badge">
+          <i class="fas fa-truck"></i> Free Delivery on Orders Over $25
+        </div>
+        <h1 class="hero-title">
+          Craving Something
+          <span class="gradient-text">Delicious?</span>
+        </h1>
+        <p class="hero-subtitle">
+          Experience the finest flavors in town. Order online, dine in, or get it delivered.
+          Your next favorite meal is just a click away!
+        </p>
+        <div class="hero-buttons">
+          <button class="hero-btn primary-btn" routerLink="/SignUp">
+            Order Now <i class="fas fa-arrow-right"></i>
+          </button>
+          <button class="hero-btn secondary-btn" (click)="scrollToMenu()">
+            Explore Menu <i class="fas fa-chevron-down"></i>
+          </button>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat" *ngFor="let stat of stats">
+            <div class="stat-number">{{stat.value}}</div>
+            <div class="stat-label">{{stat.label}}</div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-image">
+        <div class="floating-card card-1">
+          <i class="fas fa-star"></i>
+          <span>4.9 Rating</span>
+        </div>
+        <div class="floating-card card-2">
+          <i class="fas fa-clock"></i>
+          <span>30 min Delivery</span>
+        </div>
+        <div class="floating-card card-3">
+          <i class="fas fa-gift"></i>
+          <span>Free Dessert</span>
+        </div>
+        <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80"
+             alt="Delicious Food"
+             class="hero-img">
+      </div>
+    </div>
+  </section>
+
+  <!-- Popular Dishes Section -->
+<section class="menu-section" id="menu">
+  <div class="container">
+    <div class="section-header">
+      <h2 class="section-title">Our Popular Dishes</h2>
+      <p class="section-subtitle">Discover our most loved meals prepared with passion</p>
+      <div class="title-underline"></div>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div *ngIf="isLoading" class="loading-container">
+      <div class="spinner"></div>
+      <p>Loading delicious dishes...</p>
+    </div>
+
+    <!-- Error Message -->
+    <div *ngIf="errorMessage && !isLoading" class="error-container">
+      <i class="fas fa-exclamation-circle"></i>
+      <p>{{errorMessage}}</p>
+    </div>
+
+    <!-- Dishes Grid -->
+    <div *ngIf="!isLoading && popularDishes.length > 0">
+      <div class="menu-categories">
+        <div class="category-tag" *ngFor="let category of menuCategories">
+          <i [class]="category.icon"></i>
+          <span>{{category.name}} ({{category.count}})</span>
+        </div>
+      </div>
+
+      <div class="dishes-grid">
+        <div class="dish-card" *ngFor="let dish of popularDishes">
+          <div class="dish-image">
+            <img [src]="dish.image || 'https://via.placeholder.com/400x300?text=No+Image'"
+                 [alt]="dish.name"
+                 (error)="dish.image = 'https://via.placeholder.com/400x300?text=Image+Not+Found'">
+            <div class="dish-overlay">
+              <span class="dish-category">{{dish.category || 'Popular Dish'}}</span>
+            </div>
+          </div>
+          <div class="dish-info">
+            <h3>{{dish.name}}</h3>
+            <p class="dish-description" *ngIf="dish.description">{{dish.description | slice:0:60}}...</p>
+            <div class="dish-price">${{dish.price | number:'1.2f'}}</div>
+            <button class="order-btn" routerLink="/register">Order Now</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- No Dishes Message -->
+    <div *ngIf="!isLoading && popularDishes.length === 0" class="no-dishes">
+      <i class="fas fa-utensils"></i>
+      <p>No popular dishes available at the moment.</p>
+      <button class="hero-btn primary-btn" routerLink="/register">
+        Browse Full Menu <i class="fas fa-arrow-right"></i>
+      </button>
+    </div>
+
+    <div class="view-all-btn" *ngIf="popularDishes.length > 0">
+      <button class="hero-btn primary-btn" routerLink="/register">
+        View Full Menu <i class="fas fa-eye"></i>
+      </button>
+    </div>
+  </div>
+</section>
+
+  <!-- Features Section -->
+  <section class="features-section" id="features">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">Why Choose Us?</h2>
+        <p class="section-subtitle">We make your dining experience exceptional</p>
+        <div class="title-underline"></div>
+      </div>
+      <div class="features-grid">
+        <div class="feature-card" *ngFor="let feature of features">
+          <div class="feature-icon">
+            <i [class]="feature.icon"></i>
+          </div>
+          <h3 class="feature-title">{{feature.title}}</h3>
+          <p class="feature-description">{{feature.description}}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works -->
+  <section class="how-it-works">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">How It Works</h2>
+        <p class="section-subtitle">Three simple steps to enjoy your meal</p>
+        <div class="title-underline"></div>
+      </div>
+      <div class="steps-container">
+        <div class="step">
+          <div class="step-number">1</div>
+          <div class="step-icon">
+            <i class="fas fa-search"></i>
+          </div>
+          <h3>Browse Menu</h3>
+          <p>Explore our wide variety of delicious dishes</p>
+        </div>
+        <div class="step-arrow">
+          <i class="fas fa-arrow-right"></i>
+        </div>
+        <div class="step">
+          <div class="step-number">2</div>
+          <div class="step-icon">
+            <i class="fas fa-shopping-cart"></i>
+          </div>
+          <h3>Place Order</h3>
+          <p>Customize your meal and checkout securely</p>
+        </div>
+        <div class="step-arrow">
+          <i class="fas fa-arrow-right"></i>
+        </div>
+        <div class="step">
+          <div class="step-number">3</div>
+          <div class="step-icon">
+            <i class="fas fa-smile"></i>
+          </div>
+          <h3>Enjoy Food</h3>
+          <p>Get your food delivered or pick it up fresh</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonials Section -->
+  <section class="testimonials-section" id="testimonials">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">What Our Customers Say</h2>
+        <p class="section-subtitle">Join thousands of satisfied food lovers</p>
+        <div class="title-underline"></div>
+      </div>
+      <div class="testimonials-grid">
+        <div class="testimonial-card" *ngFor="let testimonial of testimonials">
+          <div class="quote-icon">
+            <i class="fas fa-quote-left"></i>
+          </div>
+          <div class="testimonial-image">
+            <img [src]="testimonial.image" [alt]="testimonial.name">
+          </div>
+          <p class="testimonial-content">{{testimonial.content}}</p>
+          <div class="testimonial-rating">
+            <i class="fas fa-star" *ngFor="let star of [1,2,3,4,5]"></i>
+          </div>
+          <div class="testimonial-author">
+            <h4>{{testimonial.name}}</h4>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Special Offer Banner -->
+  <section class="offer-section">
+    <div class="offer-container">
+      <div class="offer-content">
+        <div class="offer-badge">Limited Time Offer</div>
+        <h2 class="offer-title">Get 20% Off Your First Order</h2>
+        <p class="offer-description">
+          Sign up today and enjoy exclusive discounts, loyalty points, and free delivery on your first order!
+        </p>
+        <div class="offer-buttons">
+          <button class="offer-btn primary-btn" routerLink="/SignUp">
+            Claim Offer <i class="fas fa-gift"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <div class="footer-logo">
+            <i class="fas fa-utensils"></i>
+            <span>FlavorHaven</span>
+          </div>
+          <p class="footer-description">
+            Serving delicious meals with love since 2020. Your satisfaction is our priority.
+          </p>
+          <div class="social-links">
+            <a href="#" class="social-link"><i class="fab fa-facebook-f"></i></a>
+            <a href="#" class="social-link"><i class="fab fa-instagram"></i></a>
+            <a href="#" class="social-link"><i class="fab fa-twitter"></i></a>
+            <a href="#" class="social-link"><i class="fab fa-tiktok"></i></a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4>Quick Links</h4>
+          <ul>
+            <li><a routerLink="/SignUp">Our Menu</a></li>
+            <li><a routerLink="/SignUp">Special Offers</a></li>
+            <li><a routerLink="/SignUp">Locations</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Customer Care</h4>
+          <ul>
+            <li><a routerLink="/SignUp">Contact Us</a></li>
+            <li><a routerLink="/SignUp">FAQs</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Contact Info</h4>
+          <ul class="contact-info">
+            <li><i class="fas fa-phone"></i> +962 7 9123 4567</li>
+            <li><i class="fas fa-envelope"></i> hello&#64;flavorhaven.com</li>
+            <li><i class="fas fa-map-marker-alt"></i> Amman / Jordanq</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; {{currentYear}} FlavorHaven. All rights reserved. Made with <i class="fas fa-heart"></i> for food lovers</p>
+      </div>
+    </div>
+  </footer>
+</div>

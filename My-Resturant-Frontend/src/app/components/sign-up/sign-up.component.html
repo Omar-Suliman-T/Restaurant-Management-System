@@ -1,0 +1,126 @@
+<div class="signup-container">
+  <div class="signup-card">
+    <div class="signup-header">
+      <div class="signup-icon">
+        <i class="fas fa-utensils"></i>
+      </div>
+      <h2 class="signup-title">Create Your Account</h2>
+      <p class="signup-subtitle">Join us and start your culinary journey</p>
+    </div>
+
+    <form (ngSubmit)="onSubmit()" #userForm="ngForm" class="signup-form">
+      <!-- Success Message -->
+      <div *ngIf="successMessage" class="alert alert-success">
+        <i class="fas fa-check-circle"></i>
+        <span>{{ successMessage }}</span>
+      </div>
+
+      <!-- Error Message -->
+      <div *ngIf="errorMessage" class="alert alert-danger">
+        <i class="fas fa-exclamation-circle"></i>
+        <span>{{ errorMessage }}</span>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="firstName" class="form-label">
+            <i class="fas fa-user"></i>
+            First Name *
+          </label>
+          <input type="text" id="firstName" class="form-control"
+                 [(ngModel)]="user.firstName" name="firstName"
+                 placeholder="Enter your first name" required>
+          <div class="input-focus-effect"></div>
+        </div>
+
+        <div class="form-group">
+          <label for="lastName" class="form-label">
+            <i class="fas fa-user"></i>
+            Last Name *
+          </label>
+          <input type="text" id="lastName" class="form-control"
+                 [(ngModel)]="user.lastName" name="lastName"
+                 placeholder="Enter your last name" required>
+          <div class="input-focus-effect"></div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="email" class="form-label">
+          <i class="fas fa-envelope"></i>
+          Email Address *
+        </label>
+        <input type="email" id="email" class="form-control"
+               [(ngModel)]="user.email" name="email"
+               placeholder="your@email.com" required>
+        <div class="input-focus-effect"></div>
+      </div>
+
+      <div class="form-group">
+        <label for="phone" class="form-label">
+          <i class="fas fa-phone-alt"></i>
+          Phone Number *
+        </label>
+        <input type="tel" id="phone" class="form-control"
+               [(ngModel)]="user.phone" name="phone"
+               placeholder="+962 7 9123 4567" required>
+        <div class="input-focus-effect"></div>
+      </div>
+
+      <div class="form-group">
+        <label for="password" class="form-label">
+          <i class="fas fa-lock"></i>
+          Password *
+        </label>
+        <div class="password-input-wrapper">
+          <input [type]="showPassword ? 'text' : 'password'" id="password" class="form-control"
+                 [(ngModel)]="user.password" name="password"
+                 placeholder="Minimum 6 characters" required>
+          <button type="button" class="password-toggle" (click)="togglePassword()">
+            <i [class]="showPassword ? 'fas fa-eye-slash' : 'fas fa-eye'"></i>
+          </button>
+        </div>
+        <div class="input-focus-effect"></div>
+        <div class="password-strength" *ngIf="user.password">
+          <div class="strength-bar" [class]="getPasswordStrength()"></div>
+          <small>{{ getPasswordStrengthText() }}</small>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="repeatedPassword" class="form-label">
+          <i class="fas fa-lock"></i>
+          Confirm Password *
+        </label>
+        <div class="password-input-wrapper">
+          <input [type]="showConfirmPassword ? 'text' : 'password'" id="repeatedPassword" class="form-control"
+                 [(ngModel)]="repeatedPassword" name="repeatedPassword"
+                 placeholder="Confirm your password" required>
+          <button type="button" class="password-toggle" (click)="toggleConfirmPassword()">
+            <i [class]="showConfirmPassword ? 'fas fa-eye-slash' : 'fas fa-eye'"></i>
+          </button>
+        </div>
+        <div class="input-focus-effect"></div>
+        <div *ngIf="repeatedPassword && user.password !== repeatedPassword" class="password-error">
+          <i class="fas fa-times-circle"></i> Passwords do not match
+        </div>
+      </div>
+
+      <button type="submit" class="signup-button" [disabled]="isLoading">
+        <span *ngIf="!isLoading">
+          <i class="fas fa-user-plus"></i> Create Account
+        </span>
+        <span *ngIf="isLoading" class="loading-spinner">
+          <i class="fas fa-spinner fa-spin"></i> Creating Account...
+        </span>
+      </button>
+
+      <div class="signup-footer">
+        <p>Already have an account? <a routerLink="/LogIn" class="login-link">Log In</a></p>
+        <div class="divider">
+          <span>or</span>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

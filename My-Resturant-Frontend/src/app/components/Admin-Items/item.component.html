@@ -1,0 +1,122 @@
+<div class="container animated fadeIn">
+  <div class="header-section">
+    <h2 class="page-title">Items Management</h2>
+    <button class="btn btn-add" routerLink="/AdminNavigation/AddItem">
+      <i class="fas fa-plus-circle"></i> Add Item
+    </button>
+  </div>
+
+  <div class="table-responsive">
+    <!-- Loading State -->
+    <div *ngIf="isLoadingItems" class="loading-container">
+      <div class="spinner"></div>
+      <p>Loading items...</p>
+    </div>
+
+    <!-- Error State -->
+    <div *ngIf="errorMessage && !isLoadingItems" class="error-container">
+      <i class="fas fa-exclamation-triangle"></i>
+      <p>{{ errorMessage }}</p>
+      <button class="btn btn-retry" (click)="retryLoadItems()">
+        <i class="fas fa-sync-alt"></i> Try Again
+      </button>
+    </div>
+
+    <!-- Items Table -->
+    <div *ngIf="!isLoadingItems && !errorMessage && Items.length > 0; else noItems">
+      <table class="table table-hover category-table">
+        <thead class="table-header">
+          <tr>
+            <th>#</th>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Description</th>
+            <th>Category</th>
+            <th>Ingredients</th>
+            <th>Stock</th>
+            <th>Price</th>
+            <th>Status</th>
+            <th>Last Modified</th>
+            <th>Image</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let Item of Items; let i = index" class="category-row">
+            <td>{{ i + 1 }}</td>
+            <td>{{ Item.id }}</td>
+            <td>{{ Item.name }}</td>
+            <td>{{ Item.description | slice:0:30 }}{{ Item.description.length > 30 ? '...' : '' }}</td>
+            <td>
+              <span class="category-badge">
+                {{ Item.category }}
+              </span>
+            </td>
+            <td>
+              <span class="ingredients-count">
+                {{ Item.ingrediants.length || 0 }} ingredient(s)
+              </span>
+            </td>
+            <td>{{ Item.stock }}</td>
+            <td>{{ Item.price | currency:'USD' }}</td>
+            <td>
+              <span class="status-badge" [ngClass]="{'active': Item.isActive, 'inactive': !Item.isActive}">
+                {{ Item.isActive ? 'Active' : 'Inactive' }}
+              </span>
+            </td>
+            <td>{{ Item.modificationDate ? (Item.modificationDate | date:'yyyy-MM-dd') : 'Never modified' }}</td>
+            <td>
+              <div class="image-container">
+                <img *ngIf="Item.image"
+                    [src]="Item.image"
+                    alt="Item image"
+                    class="ingredient-image hover-zoom"
+                    [ngClass]="{'has-image': Item.image}">
+                <div *ngIf="!Item.image" class="image-placeholder pulse">
+                  <i class="fas fa-camera"></i>
+                </div>
+              </div>
+            </td>
+            <td class="actions-cell">
+              <button class="btn btn-view" (click)="showItemDetails(Item)" title="View Details">
+                <i class="fas fa-eye"></i> Details
+              </button>
+              <button class="btn btn-edit"
+                      [routerLink]="['/AdminNavigation/EditItem', Item.id]"
+                      title="Edit Item">
+                <i class="fas fa-edit"></i> Edit
+              </button>
+              <button class="btn btn-delete"
+                      (click)="showConfirm = true; itemId = Item.id"
+                      title="Delete Item">
+                <i class="fas fa-trash-alt"></i> Delete
+              </button>
+            </td>
+          </tr>
+        </tbody>
+       </table>
+    </div>
+  </div>
+
+  <!-- Modal and No Items Template remain the same -->
+  <!-- ... (rest of the modal and no-items template stays the same) ... -->
+
+  <ng-template #noItems>
+    <div *ngIf="!isLoadingItems && !errorMessage" class="no-items-container animated fadeIn">
+      <div class="no-items-content">
+        <i class="fas fa-box-open no-items-icon"></i>
+        <h3 class="no-items-title">No Items Found</h3>
+        <p class="no-items-message">There are no items in your inventory yet. Start by adding your first item!</p>
+        <button class="btn btn-add" routerLink="/AdminNavigation/AddItem">
+          <i class="fas fa-plus-circle"></i> Add Your First Item
+        </button>
+      </div>
+    </div>
+  </ng-template>
+
+  <app-confirm-dialog
+    *ngIf="showConfirm"
+    message="Are you sure you want to delete this item?"
+    (confirmed)="onConfirm($event)">
+  </app-confirm-dialog>
+</div>
